@@ -1,0 +1,427 @@
+/* Heartbit dark-first theme overrides */
+:root {
+	--sl-color-accent-low: #1e1b4b;
+	--sl-color-accent: #6366f1;
+	--sl-color-accent-high: #c7d2fe;
+	--sl-color-white: #f8fafc;
+	--sl-color-gray-1: #e2e8f0;
+	--sl-color-gray-2: #cbd5e1;
+	--sl-color-gray-3: #94a3b8;
+	--sl-color-gray-4: #475569;
+	--sl-color-gray-5: #1e293b;
+	--sl-color-gray-6: #0f172a;
+	--sl-color-black: #020617;
+	--sl-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--sl-font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Menlo, monospace;
+	--hb-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+	--hb-gradient-wide: linear-gradient(135deg, #6366f1, #8b5cf6, #3b82f6);
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #e0e7ff;
+	--sl-color-accent: #4f46e5;
+	--sl-color-accent-high: #312e81;
+	--sl-color-white: #020617;
+	--sl-color-gray-1: #1e293b;
+	--sl-color-gray-2: #334155;
+	--sl-color-gray-3: #64748b;
+	--sl-color-gray-4: #94a3b8;
+	--sl-color-gray-5: #e2e8f0;
+	--sl-color-gray-6: #f1f5f9;
+	--sl-color-black: #f8fafc;
+}
+
+/* Shared card base */
+.feature-card,
+.path-card,
+.architecture-pre,
+.tab-content pre {
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.75rem;
+	padding: 1.5rem;
+}
+
+/* Card hover effects */
+.feature-card,
+.path-card {
+	transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.feature-card {
+	border-top: 2px solid var(--sl-color-accent);
+}
+
+.feature-card:hover,
+.path-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.feature-card:hover {
+	border-right-color: var(--sl-color-gray-4);
+	border-bottom-color: var(--sl-color-gray-4);
+	border-left-color: var(--sl-color-gray-4);
+}
+
+.path-card:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+/* Section dividers — subtle gradient fade between sections */
+.section-divider {
+	height: 1px;
+	max-width: 40rem;
+	margin: 0 auto;
+	background: linear-gradient(90deg, transparent, var(--sl-color-gray-4), transparent);
+}
+
+/* Landing page */
+.landing-hero {
+	text-align: center;
+	padding: 6rem 1rem 5rem;
+	max-width: 64rem;
+	margin: 0 auto;
+	position: relative;
+}
+
+@media (min-width: 30em) {
+	.landing-hero {
+		padding-inline: 1.5rem;
+	}
+}
+
+.landing-hero::before {
+	content: '';
+	position: absolute;
+	top: -10%;
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(600px, 100%);
+	height: 600px;
+	background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+	pointer-events: none;
+	z-index: 0;
+}
+
+.landing-hero > * {
+	position: relative;
+	z-index: 1;
+}
+
+.landing-hero h1 {
+	font-size: clamp(1.75rem, 5vw, 3.5rem);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	margin: 0 0 1.25rem;
+	background: var(--hb-gradient-wide);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+	overflow-wrap: break-word;
+}
+
+.landing-hero .subtitle {
+	font-size: clamp(0.95rem, 2.5vw, 1.35rem);
+	color: var(--sl-color-gray-2);
+	max-width: 42rem;
+	margin: 0 auto 2.5rem;
+	line-height: 1.6;
+}
+
+.install-block {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.5rem;
+	padding: 0.75rem 1.5rem;
+	font-family: var(--sl-font-mono);
+	font-size: 0.95rem;
+	margin-bottom: 2rem;
+	transition: border-color 0.2s;
+}
+
+.install-block:hover {
+	border-color: var(--sl-color-accent);
+}
+
+.cta-row {
+	display: flex;
+	gap: 1rem;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+
+.cta-primary,
+.cta-secondary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.75rem 2rem;
+	border-radius: 0.5rem;
+	font-weight: 600;
+	font-size: 1rem;
+	text-decoration: none;
+	transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.cta-primary {
+	background: var(--hb-gradient);
+	color: #fff;
+}
+
+.cta-secondary {
+	border: 1px solid var(--sl-color-gray-4);
+	color: var(--sl-color-white);
+	background: transparent;
+}
+
+.cta-primary:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+	filter: brightness(1.1);
+}
+
+.cta-secondary:hover {
+	border-color: var(--sl-color-gray-3);
+	transform: translateY(-1px);
+}
+
+/* Section titles */
+.section-title {
+	text-align: center;
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	margin: 0 0 0.5rem;
+	padding-top: 4rem;
+	color: var(--sl-color-white);
+}
+
+/* Feature cards */
+.features-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	gap: 1.5rem;
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 1.5rem 1.5rem 4rem;
+}
+
+.feature-card h3 {
+	font-size: 1.1rem;
+	font-weight: 600;
+	margin: 0 0 0.5rem;
+	color: var(--sl-color-white);
+}
+
+.feature-card p {
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+	margin: 0;
+	line-height: 1.6;
+}
+
+.feature-icon {
+	font-size: 2rem;
+	margin-bottom: 0.75rem;
+}
+
+/* Architecture */
+.architecture-section {
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: 0 1.5rem 4rem;
+}
+
+.architecture-pre {
+	overflow-x: auto;
+	font-size: 0.8rem;
+	line-height: 1.4;
+}
+
+/* CSS-only tabs (zero JS) */
+.code-tabs {
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: 0 1.5rem 4rem;
+}
+
+.tab-buttons {
+	display: flex;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.tab-radio {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.tab-btn {
+	padding: 0.75rem 1.5rem;
+	border-bottom: 2px solid transparent;
+	color: var(--sl-color-gray-3);
+	font-size: 0.9rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: color 0.15s, border-color 0.15s;
+}
+
+.tab-btn:hover {
+	color: var(--sl-color-gray-1);
+}
+
+/* Highlight active tab label via :has() — radios are siblings of .tab-buttons */
+.code-tabs:has(#radio-single:checked) label[for="radio-single"],
+.code-tabs:has(#radio-multi:checked) label[for="radio-multi"],
+.code-tabs:has(#radio-tool:checked) label[for="radio-tool"] {
+	color: var(--sl-color-accent);
+	border-bottom-color: var(--sl-color-accent);
+}
+
+.tab-content {
+	display: none;
+}
+
+/* Show panel matching checked radio (nth-of-type matches radio position) */
+.tab-radio:nth-of-type(1):checked ~ .tab-panels .tab-content:nth-child(1),
+.tab-radio:nth-of-type(2):checked ~ .tab-panels .tab-content:nth-child(2),
+.tab-radio:nth-of-type(3):checked ~ .tab-panels .tab-content:nth-child(3) {
+	display: block;
+	animation: tab-fade 0.2s ease-out;
+}
+
+@keyframes tab-fade {
+	from { opacity: 0; transform: translateY(4px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+/* Code blocks in tabs */
+.tab-content pre {
+	overflow-x: auto;
+	margin: 1rem 0 0;
+	font-size: 0.85rem;
+	line-height: 1.6;
+}
+
+.tab-content code {
+	font-family: var(--sl-font-mono);
+	color: var(--sl-color-gray-1);
+}
+
+/* Execution paths */
+.paths-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 1.5rem;
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: 1.5rem 1.5rem 4rem;
+}
+
+.path-card {
+	text-align: center;
+}
+
+.path-card h3 {
+	color: var(--sl-color-accent);
+	font-size: 1.1rem;
+	font-weight: 600;
+	margin: 0 0 0.25rem;
+}
+
+.path-card .path-infra {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+	margin: 0 0 0.75rem;
+	font-style: italic;
+}
+
+.path-card p:last-child {
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+	margin: 0;
+	line-height: 1.5;
+}
+
+/* Stats bar */
+.stats-bar {
+	display: flex;
+	justify-content: center;
+	gap: 3rem;
+	flex-wrap: wrap;
+	padding: 3.5rem 1.5rem;
+	border-top: 1px solid var(--sl-color-gray-5);
+}
+
+.stat {
+	text-align: center;
+}
+
+.stat-number {
+	font-size: 2.25rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	background: var(--hb-gradient);
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-clip: text;
+}
+
+.stat-label {
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+	margin-top: 0.25rem;
+}
+
+/* Footer */
+.landing-footer {
+	text-align: center;
+	padding: 2.5rem 1.5rem;
+	border-top: 1px solid var(--sl-color-gray-5);
+	color: var(--sl-color-gray-3);
+	font-size: 0.85rem;
+}
+
+.landing-footer a {
+	color: var(--sl-color-accent);
+	text-decoration: none;
+	transition: color 0.15s;
+}
+
+.landing-footer a:hover {
+	color: var(--sl-color-accent-high);
+}
+
+.footer-links {
+	display: flex;
+	gap: 2rem;
+	justify-content: center;
+	flex-wrap: wrap;
+	margin-bottom: 1rem;
+}
+
+/* Starlight landing page overrides */
+[data-has-hero] .content-panel,
+[data-has-hero] .sl-container {
+	max-width: 100%;
+	padding: 0;
+}
+
+[data-has-hero] main {
+	padding: 0;
+}
+
+/* Prevent horizontal overflow on mobile (architecture pre, hero radial, etc.) */
+[data-has-hero] {
+	overflow-x: hidden;
+}
+
+/* Hide Starlight's auto-generated hero on the landing page (we use custom hero) */
+[data-has-hero] .hero {
+	display: none;
+}

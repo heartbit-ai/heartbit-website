@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+*.png
+*.jpg
+.DS_Store
+.env

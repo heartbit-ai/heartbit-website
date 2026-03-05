@@ -1,0 +1,229 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const singleCode = `use std::sync::Arc;
+use heartbit::{AgentRunner, AnthropicProvider};
+
+let provider = Arc::new(AnthropicProvider::new(api_key, "claude-sonnet-4-20250514"));
+
+let agent = AgentRunner::builder(provider)
+    .system_prompt("You are a helpful assistant.")
+    .build()?;
+
+let output = agent.execute("Analyze the Rust ecosystem").await?;
+println!("{}", output.result);`;
+
+const multiCode = `use std::sync::Arc;
+use heartbit::{AnthropicProvider, Orchestrator};
+
+let provider = Arc::new(AnthropicProvider::new(api_key, "claude-sonnet-4-20250514"));
+
+let mut orchestrator = Orchestrator::builder(provider)
+    .sub_agent("researcher", "Finds facts and data", "You research.")
+    .sub_agent("writer", "Writes polished prose", "You write.")
+    .build()?;
+
+let output = orchestrator.run("Write an article about Rust").await?;`;
+
+const toolCode = `use heartbit::{Tool, ToolDefinition, ToolOutput};
+use serde_json::json;
+
+struct PriceLookup;
+
+impl Tool for PriceLookup {
+    fn definition(&self) -&gt; ToolDefinition {
+        ToolDefinition {
+            name: "price_lookup".into(),
+            description: "Look up product prices".into(),
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "product": { "type": "string", "description": "Product name" }
+                },
+                "required": ["product"]
+            }),
+        }
+    }
+
+    fn execute(&self, input: Value) -&gt; Pin&lt;Box&lt;dyn Future&lt;...&gt;&gt;&gt; {
+        Box::pin(async move {
+            let product = input["product"].as_str().unwrap_or_default();
+            Ok(ToolOutput::success(format!("Price: $9.99")))
+        })
+    }
+}`;
+
+const archDiagram = `┌─────────────────────────────────────────────────────────────────────┐
+│                        heartbit-cli (bin)                          │
+│  Commands: run | chat | serve | daemon | submit | status | approve │
+└────────────────────────────────┬────────────────────────────────────┘
+                                 │
+┌────────────────────────────────▼────────────────────────────────────┐
+│                          heartbit (lib)                             │
+│                                                                     │
+│  ┌─────────────────┐  ┌────────────────┐  ┌──────────────────────┐ │
+│  │   Standalone     │  │    Durable      │  │      Daemon          │ │
+│  │                  │  │                 │  │                      │ │
+│  │  AgentRunner     │  │  AgentWorkflow  │  │  Kafka consumer      │ │
+│  │  Orchestrator    │  │  OrchestratorWf │  │  Axum HTTP API       │ │
+│  │  tokio::JoinSet  │  │  Restate SDK    │  │  SSE + WebSocket     │ │
+│  │                  │  │                 │  │  Cron scheduler      │ │
+│  └────────┬─────────┘  └───────┬────────┘  │  Heartbeat pulse     │ │
+│           │                    │           └──────────┬───────────┘ │
+│           ▼                    ▼                      ▼             │
+│  ┌─────────────────────────────────────────────────────────────────┐│
+│  │                      Shared Core                                ││
+│  │                                                                 ││
+│  │  LlmProvider (Anthropic, OpenRouter)    Tool trait + MCP client ││
+│  │  Memory (InMemory, Postgres)            KnowledgeBase           ││
+│  │  Guardrails (pre/post LLM &amp; tool)       Sensor pipeline         ││
+│  │  Context strategies                     Channel adapters         ││
+│  │  Cost tracking + OTel                   Permission system        ││
+│  └─────────────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────────────┘`;
+---
+
+<StarlightPage
+	frontmatter={{ title: 'Heartbit', template: 'splash', hero: { tagline: '' } }}
+	headings={[]}
+>
+	<div class="landing-hero">
+		<h1>Multi-agent enterprise runtime in Rust</h1>
+		<p class="subtitle">
+			Orchestrator spawns sub-agents that execute LLM-powered reasoning loops
+			with parallel tool execution. Zero-copy. Three execution paths. Production-grade.
+		</p>
+		<div class="install-block">
+			<code>cargo add heartbit</code>
+		</div>
+		<div class="cta-row">
+			<a href="/getting-started/installation/" class="cta-primary">Get Started</a>
+			<a href="https://github.com/heartbit-ai/heartbit" class="cta-secondary">GitHub</a>
+		</div>
+	</div>
+
+	<!-- Features -->
+	<div class="section-divider"></div>
+	<h2 class="section-title">Why Heartbit</h2>
+	<div class="features-grid">
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#9889;</div>
+			<h3>Zero-copy Agent Loops</h3>
+			<p>ReAct cycle in pure Rust. No Python or Node overhead. Minimal allocations, maximum throughput.</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#128736;</div>
+			<h3>Three Execution Paths</h3>
+			<p>Standalone (zero infra), Durable (Restate), or Daemon (Kafka). Pick the right path for your workload.</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#9881;</div>
+			<h3>Parallel Tool Execution</h3>
+			<p>tokio::JoinSet runs tools concurrently within each turn. Flat agent hierarchy prevents runaway spawning.</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#128737;</div>
+			<h3>8 Guardrails + Memory</h3>
+			<p>Content fence, injection classifier, PII, tool policy, LLM judge, and more. MemGPT-style memory with hybrid retrieval.</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#128202;</div>
+			<h3>Built-in Eval Framework</h3>
+			<p>Trajectory scoring, keyword matching, and similarity scoring. Test agent behavior with real assertions.</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon" aria-hidden="true">&#129504;</div>
+			<h3>Local-first Embeddings</h3>
+			<p>Offline semantic search via ONNX Runtime (fastembed). No API keys required. Runs entirely on your hardware.</p>
+		</div>
+	</div>
+
+	<!-- Architecture -->
+	<div class="section-divider"></div>
+	<div class="architecture-section">
+		<h2 class="section-title">Architecture</h2>
+		<pre class="architecture-pre" role="img" aria-label="Architecture diagram showing heartbit-cli binary layer, heartbit library with Standalone, Durable, and Daemon execution paths, and shared core components"><code set:html={archDiagram} /></pre>
+	</div>
+
+	<!-- Code Examples (CSS-only tabs, zero JS) -->
+	<div class="code-tabs">
+		<h2 class="section-title">Quick Examples</h2>
+		<input type="radio" name="code-tab" id="radio-single" class="tab-radio" checked />
+		<input type="radio" name="code-tab" id="radio-multi" class="tab-radio" />
+		<input type="radio" name="code-tab" id="radio-tool" class="tab-radio" />
+		<div class="tab-buttons">
+			<label for="radio-single" class="tab-btn">Single Agent</label>
+			<label for="radio-multi" class="tab-btn">Multi-Agent</label>
+			<label for="radio-tool" class="tab-btn">Custom Tool</label>
+		</div>
+		<div class="tab-panels">
+			<div class="tab-content">
+				<pre><code class="language-rust" set:html={singleCode} /></pre>
+			</div>
+			<div class="tab-content">
+				<pre><code class="language-rust" set:html={multiCode} /></pre>
+			</div>
+			<div class="tab-content">
+				<pre><code class="language-rust" set:html={toolCode} /></pre>
+			</div>
+		</div>
+	</div>
+
+	<!-- Three Execution Paths -->
+	<div class="section-divider"></div>
+	<h2 class="section-title">Three Execution Paths</h2>
+	<div class="paths-grid">
+		<div class="path-card">
+			<h3>Standalone</h3>
+			<p class="path-infra">No infrastructure</p>
+			<p>In-process agent execution. CLI tasks, scripts, library embedding. Zero setup.</p>
+		</div>
+		<div class="path-card">
+			<h3>Durable</h3>
+			<p class="path-infra">Restate server</p>
+			<p>Crash-resilient workflows with exactly-once tool execution. Survives restarts.</p>
+		</div>
+		<div class="path-card">
+			<h3>Daemon</h3>
+			<p class="path-infra">Kafka + Axum</p>
+			<p>Long-running services with HTTP API, cron scheduling, WebSocket, and Telegram.</p>
+		</div>
+	</div>
+
+	<!-- Stats -->
+	<div class="stats-bar">
+		<div class="stat">
+			<div class="stat-number">2700+</div>
+			<div class="stat-label">Tests</div>
+		</div>
+		<div class="stat">
+			<div class="stat-number">14</div>
+			<div class="stat-label">Built-in Tools</div>
+		</div>
+		<div class="stat">
+			<div class="stat-number">8</div>
+			<div class="stat-label">Guardrails</div>
+		</div>
+		<div class="stat">
+			<div class="stat-number">3</div>
+			<div class="stat-label">Execution Paths</div>
+		</div>
+		<div class="stat">
+			<div class="stat-number">7</div>
+			<div class="stat-label">Sensor Sources</div>
+		</div>
+	</div>
+
+	<!-- Footer -->
+	<footer class="landing-footer">
+		<div class="footer-links">
+			<a href="/getting-started/installation/">Docs</a>
+			<a href="https://github.com/heartbit-ai/heartbit">GitHub</a>
+			<a href="https://t.me/heartbitagent">Telegram</a>
+			<a href="https://crates.io/crates/heartbit">crates.io</a>
+			<a href="https://docs.rs/heartbit">docs.rs</a>
+		</div>
+		<p>MIT or Apache-2.0 licensed. Built with Rust.</p>
+	</footer>
+
+</StarlightPage>
