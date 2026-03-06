@@ -87,6 +87,52 @@ When the LLM generates a tool call with a misspelled name, Heartbit attempts aut
 
 This handles common LLM mistakes like `bash_command` instead of `bash` without failing the turn.
 
+## Dynamic Tool Selection (ToolProfile)
+
+Heartbit pre-classifies queries into tool profiles to reduce input tokens:
+
+| Profile | Tools included | ~Token cost |
+|---------|---------------|-------------|
+| `Conversational` | Memory tools + question only | ~500 tokens |
+| `Standard` | All builtins + memory (no MCP) | ~2,000 tokens |
+| `Full` | Everything including MCP tools | ~4,500 tokens |
+
+Classification uses keyword heuristics:
+- Greetings/simple chat -> `Conversational`
+- File/code/system keywords -> `Standard`
+- MCP tool mentions or integration keywords -> `Full`
+- Long/complex queries -> `Standard` (safety escalation)
+
+Essential tools (`memory_recall`, `memory_store`, `question`, `__respond__`) are always included regardless of profile.
+
+Configure via config:
+
+```toml
+[[agents]]
+tool_profile = "standard"  # or "conversational", "full"
+```
+
+Or environment variable: `HEARTBIT_TOOL_PROFILE=standard`
+
+Or builder: `AgentRunnerBuilder::tool_profile(ToolProfile::Standard)`
+
+## Recursive Summarization
+
+For very long conversations, simple summarization may lose information. Recursive summarization uses a cluster-then-summarize approach:
+
+1. Groups related messages into clusters
+2. Summarizes each cluster independently
+3. Combines cluster summaries into a final summary
+
+Enable via config:
+
+```toml
+[[agents]]
+recursive_summarization = true
+```
+
+Or environment variable: `HEARTBIT_RECURSIVE_SUMMARIZATION=true`
+
 ## Token Budgets
 
 Control token usage at multiple levels:

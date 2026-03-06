@@ -91,6 +91,40 @@ Weak memories are automatically cleaned up:
 - **Session pruning** -- `SessionPruneConfig` trims old tool results from the conversation before LLM calls, reducing input tokens
 - **Pre-compaction flush** -- before context summarization, tool results are extracted to episodic memory so they aren't lost
 
+## Institutional Memory
+
+Institutional memory provides a cross-context knowledge bridge using a 3-tier namespace:
+
+| Namespace | Scope | Example |
+|-----------|-------|---------|
+| `user:{id}` | Per-user across all agents | User preferences, past interactions |
+| `agent:{name}` | Per-agent across all users | Domain expertise, learned patterns |
+| `session:{id}` | Per-session (ephemeral) | Current conversation context |
+
+`NamespacedMemory` wraps any `Memory` backend and prefixes keys with the namespace tier. This enables:
+- **User-scoped knowledge** that follows a user across different agents
+- **Agent-scoped expertise** that persists across different users
+- **Session-scoped context** that is automatically cleaned up
+
+### Shared Write Roles
+
+Not all agents should write to shared memory. The `shared_write_roles` configuration controls which roles can create shared memories:
+
+```toml
+[daemon.memory]
+shared_write_roles = ["researcher", "analyst"]
+```
+
+When `allow_shared_write` is false for an agent, it receives read-only access to shared memory tools (3-tool subset without `memory_store`).
+
+### Author Tracking
+
+Memory entries track their authorship:
+- `author_user_id` - who created the memory
+- `author_tenant_id` - which organization
+
+This enables audit trails and per-user memory filtering.
+
 ## Agent-Facing Tools
 
 Agents interact with memory through 5 tools:

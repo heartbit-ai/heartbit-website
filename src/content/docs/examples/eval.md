@@ -101,3 +101,54 @@ Pass rate: 100.0%
   greeting: PASS (trajectory: 1.00, keyword: 1.00)
   math:     PASS (trajectory: 1.00, keyword: 1.00)
 ```
+
+## CostScorer Example
+
+Use `CostScorer` to gate eval cases on estimated USD cost:
+
+```rust
+use heartbit::{
+    AgentRunner, AnthropicProvider, EvalCase, EvalRunner, EvalSummary,
+    CostScorer, KeywordScorer, build_eval_agent, clear_events,
+};
+
+let builder = AgentRunner::builder(provider)
+    .name("eval-agent")
+    .system_prompt("Be concise.")
+    .max_turns(3);
+let (agent, collector) = build_eval_agent(builder)?;
+
+let cases = vec![
+    EvalCase::new("cheap-task", "What is 2+2?")
+        .expect_max_cost_usd(0.01)
+        .expect_output_contains("4"),
+];
+
+let runner = EvalRunner::new()
+    .scorer(KeywordScorer)
+    .scorer(CostScorer::new(collector.clone(), 0.05));
+
+let results = runner.run(&agent, &cases).await;
+```
+
+The `CostScorer` reads `LlmResponse` events from the collector and estimates cost per model. The case-level `expect_max_cost_usd(0.01)` overrides the scorer's default budget of `0.05`. Call `clear_events(&collector)` between cases when reusing a collector.
+
+## A/B Comparison Example
+
+Compare two eval runs to detect regressions:
+
+```rust
+use heartbit::{EvalComparison, EvalRunner, EvalCase, EvalSummary};
+
+// Run baseline
+let baseline_results = runner.run(&baseline_agent, &cases).await;
+// Run candidate
+let candidate_results = runner.run(&candidate_agent, &cases).await;
+
+let comparison = EvalComparison::compare(&baseline_results, &candidate_results);
+println!("{comparison}");
+
+assert!(!comparison.has_regressions(), "candidate regressed on: {:?}", comparison.regressions());
+```
+
+`EvalComparison::compare` matches results by case name and reports per-case score deltas. Use `has_regressions()` to gate CI pipelines on quality.

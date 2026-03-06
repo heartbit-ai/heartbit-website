@@ -120,3 +120,13 @@ Token usage is accumulated across all agents in the workflow.
 Workflow agents can be **composed** -- a `SequentialAgent` can contain a `ParallelAgent` as one of its stages, or a `LoopAgent` can wrap a `SequentialAgent` for iterative pipeline refinement.
 
 Compared to `Orchestrator`, workflow agents are simpler and cheaper: no LLM decides routing, no delegation tools, just deterministic execution. Use `Orchestrator` when you need dynamic task decomposition; use workflow agents when the execution pattern is known in advance.
+
+## See Also
+
+For more complex orchestration patterns beyond Sequential, Parallel, and Loop, see [Advanced Orchestration](/concepts/advanced-orchestration/):
+
+- **DebateAgent** -- multi-round adversarial debate with a judge
+- **VotingAgent** -- parallel proposals with majority vote
+- **MixtureOfAgentsAgent** -- proposers + synthesizer ensemble
+- **DagAgent** -- directed acyclic graph with conditions and transforms
+- **BatchExecutor** -- concurrent batch processing with controlled concurrency

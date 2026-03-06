@@ -11,14 +11,15 @@ Heartbit uses Cargo feature flags to control which capabilities are compiled in.
 |---------|-------------|-----------------|
 | `core` (default) | — | Agent runner, orchestrator, LLM providers, tools, memory, config |
 | `kafka` | `rdkafka` | Kafka consumer/producer |
-| `daemon` | kafka + `cron`, `prometheus` | Daemon with HTTP API, cron scheduling, metrics |
-| `sensor` | daemon + `quick-xml`, `hmac` | 7 sensor sources (RSS, Email/JMAP, Webhook, Weather, Audio, Image, MCP), triage, story correlation |
+| `daemon` | kafka + `cron`, `prometheus`, `jsonwebtoken`, `base64` | Daemon with HTTP API, cron scheduling, metrics, JWT auth |
+| `sensor` | daemon + `quick-xml`, `hmac`, `sha2`, `hex`, `subtle` | 7 sensor sources (RSS, Email/JMAP, Webhook, Weather, Audio, Image, MCP), triage, story correlation |
 | `restate` | `restate-sdk 0.8` | Durable workflow execution via Restate |
 | `postgres` | `sqlx`, `pgvector` | PostgreSQL memory store and task store |
 | `a2a` | `a2a-sdk` | Agent-to-Agent protocol support |
 | `telegram` | `teloxide` | Telegram bot integration for daemon mode |
 | `local-embedding` | `fastembed` | Local ONNX embeddings via fastembed (no API keys required) |
-| `full` | all above (except `local-embedding`) | Everything |
+| `macro` | `heartbit-macro` | Proc-macro attribute for tool definitions |
+| `full` | all above (except `local-embedding`, `macro`) | Everything |
 
 ## Dependency Graph
 
@@ -36,11 +37,12 @@ core (default)
   +-- a2a (a2a-sdk)
   +-- telegram (teloxide)
   +-- local-embedding (fastembed)
+  +-- macro (heartbit-macro)
 
-full = kafka + daemon + sensor + restate + postgres + a2a + telegram
+full = daemon + sensor + restate + postgres + a2a + telegram
 ```
 
-Note that `local-embedding` is excluded from `full` because fastembed pulls in ONNX Runtime which significantly increases binary size. Enable it explicitly when needed.
+Note that `local-embedding` and `macro` are excluded from `full`. `local-embedding` pulls in ONNX Runtime which significantly increases binary size, and `macro` is a separate proc-macro crate. Enable them explicitly when needed.
 
 ## Usage
 

@@ -11,6 +11,7 @@ export default defineConfig({
 			title: 'Heartbit',
 			logo: {
 				src: './src/assets/logo.svg',
+				alt: 'Heartbit logo',
 			},
 			favicon: '/favicon.svg',
 			social: [
@@ -47,6 +48,8 @@ export default defineConfig({
 						{ label: 'Memory', slug: 'concepts/memory' },
 						{ label: 'Context Management', slug: 'concepts/context-management' },
 						{ label: 'Workflow Agents', slug: 'concepts/workflow-agents' },
+						{ label: 'Advanced Orchestration', slug: 'concepts/advanced-orchestration' },
+						{ label: 'Observability', slug: 'concepts/observability' },
 					],
 				},
 				{
@@ -63,6 +66,9 @@ export default defineConfig({
 						{ label: 'Eval Framework', slug: 'guides/eval-framework' },
 						{ label: 'Multi-Tenant', slug: 'guides/multi-tenant' },
 						{ label: 'MCP Servers', slug: 'guides/mcp-servers' },
+						{ label: 'Response Caching', slug: 'guides/response-caching' },
+						{ label: 'Workspace Jailing', slug: 'guides/workspace-jailing' },
+						{ label: 'Permissions', slug: 'guides/permissions' },
 					],
 				},
 				{
@@ -85,6 +91,7 @@ export default defineConfig({
 						{ label: 'Guardrails', slug: 'examples/guardrails' },
 						{ label: 'Memory', slug: 'examples/memory' },
 						{ label: 'Eval', slug: 'examples/eval' },
+						{ label: 'Workflow Agents', slug: 'examples/workflow-agents' },
 					],
 				},
 			],

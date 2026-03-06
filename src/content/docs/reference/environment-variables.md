@@ -35,6 +35,8 @@ When running without a config file, the CLI reads these environment variables to
 | `HEARTBIT_OBSERVABILITY` | `production` | Observability mode (`production`, `analysis`, `debug`, `off`) |
 | `HEARTBIT_TELEGRAM_TOKEN` | — | Telegram bot token (daemon mode) |
 | `HEARTBIT_API_KEY` | — | API key for daemon HTTP authentication |
+| `HEARTBIT_TOKEN_BUDGET` | — | Maximum total tokens (input + output) per agent run |
+| `OPENAI_API_KEY` | — | OpenAI API key (for embeddings when using OpenAI embedding provider) |
 | `EXA_API_KEY` | — | Exa AI API key (for `websearch` built-in tool) |
 | `RUST_LOG` | — | Tracing filter (e.g. `info`, `debug`) |
 

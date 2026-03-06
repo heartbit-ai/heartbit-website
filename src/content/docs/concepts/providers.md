@@ -119,6 +119,66 @@ Control how the LLM selects tools:
 | `Any` | LLM must use at least one tool |
 | `Tool { name }` | LLM must use a specific tool |
 
+## Reasoning / Extended Thinking
+
+Enable extended thinking for complex reasoning tasks. The LLM generates internal reasoning tokens before responding:
+
+```toml
+[provider]
+reasoning_effort = "high"   # "high", "medium", "low", or "none"
+```
+
+Or via env var: `HEARTBIT_REASONING_EFFORT=high`
+
+Or builder: uses `ReasoningEffort` enum on the completion request.
+
+Reasoning tokens are tracked separately in `TokenUsage::reasoning_tokens` and contribute to the total context budget.
+
+## Reflection
+
+Enable reflective reasoning where the agent reviews its own output before finalizing:
+
+```toml
+[provider]
+enable_reflection = true
+```
+
+Or via env var: `HEARTBIT_ENABLE_REFLECTION=true`
+
+The agent generates an initial response, then evaluates it and produces a refined version. This doubles LLM calls but can significantly improve quality on complex tasks.
+
+## Structured Output
+
+Constrain agent output to a JSON schema using the `__respond__` tool pattern:
+
+```rust
+let schema = serde_json::json!({
+    "type": "object",
+    "properties": {
+        "answer": { "type": "string" },
+        "confidence": { "type": "number" }
+    },
+    "required": ["answer", "confidence"]
+});
+
+let agent = AgentRunner::builder(provider)
+    .structured_schema(schema)
+    .build()?;
+
+let output = agent.execute("What is 2+2?").await?;
+let structured = output.structured.unwrap();
+// {"answer": "4", "confidence": 1.0}
+```
+
+When `structured_schema` is set:
+
+1. A synthetic `__respond__` tool is injected with the given schema
+2. The agent calls `__respond__` to produce structured JSON
+3. The output is validated against the schema
+4. Available in `AgentOutput::structured`
+
+Works in both standalone and Restate execution paths. Note: `structured_schema` and `on_input` are mutually exclusive.
+
 ## Configuration
 
 ```toml

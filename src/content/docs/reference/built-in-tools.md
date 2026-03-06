@@ -95,6 +95,10 @@ Structured `AgentEvent` variants are emitted via the `OnEvent` callback:
 | `AutoCompactionTriggered` | Context overflow triggered auto-compaction |
 | `ModelEscalated` | Cascade provider escalated to a higher tier |
 | `BudgetExceeded` | Token budget exhausted |
+| `SensorEventProcessed` | A sensor event was processed through triage |
+| `StoryUpdated` | A story was created or updated |
+| `AgentSpawned` | A dynamic agent was spawned at runtime |
+| `TaskRouted` | Task was routed by complexity analyzer |
 
 Use `--verbose` / `-v` to emit events as JSON to stderr.
 
